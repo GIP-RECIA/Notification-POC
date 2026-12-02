@@ -2,6 +2,7 @@ package fr.recia.notifications.consumer_push.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.auth.oauth2.GoogleCredentials;
+import com.google.auth.oauth2.ServiceAccountCredentials;
 import fr.recia.notifications.consumer_push.configuration.FCMProperties;
 import fr.recia.notifications.consumer_push.model.ErrorResponse;
 import fr.recia.notifications.model_kafka.model.Notification;
@@ -82,12 +83,11 @@ public class FcmService {
         }
         // Sinon on en demande un
         log.debug("Access token is no longer valid, getting a new one");
-        // TODO : auth method deprecated
-        GoogleCredentials credentials = GoogleCredentials.fromStream(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(this.fcmProperties.getServiceAccountPath())))
+        GoogleCredentials credentials = ServiceAccountCredentials.fromStream(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(this.fcmProperties.getServiceAccountPath())))
                         .createScoped(List.of(fcmProperties.getFcmScope()));
         credentials.refreshIfExpired();
         this.accessToken = credentials.getAccessToken().getTokenValue();
-        this.tokenExpiration = System.currentTimeMillis() + 55 * 60 * 1000;
+        this.tokenExpiration = credentials.getAccessToken().getExpirationTime().getTime();
         log.debug("New access token is {}", accessToken);
         return accessToken;
     }
