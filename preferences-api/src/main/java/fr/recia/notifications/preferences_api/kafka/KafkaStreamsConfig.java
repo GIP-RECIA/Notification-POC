@@ -56,9 +56,11 @@ public class KafkaStreamsConfig {
         props.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
         props.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.ByteArray().getClass());
         props.put(StreamsConfig.REPLICATION_FACTOR_CONFIG, kafkaStreamProperties.getReplicationFactor());
-        // TODO : Qu'est ce qui se passe quand le router redémarre en condition de prod ?
-        // -> c'est côté client que c'est stocké donc tant qu'on en a qu'un par machine donc on pourra enlever la ligne
-        props.put(StreamsConfig.STATE_DIR_CONFIG, "/tmp/kafka-streams/preferences-api-" + UUID.randomUUID());
+        if(kafkaStreamProperties.getStateDir().isBlank()){
+            props.put(StreamsConfig.STATE_DIR_CONFIG, "/tmp/kafka-streams/" + kafkaStreamProperties.getApplicationId() + "-" + UUID.randomUUID());
+        } else {
+            props.put(StreamsConfig.STATE_DIR_CONFIG, kafkaStreamProperties.getStateDir());
+        }
         props.put(StreamsConfig.SECURITY_PROTOCOL_CONFIG, kafkaStreamProperties.getSecurityProtocol());
         props.put("sasl.mechanism", kafkaStreamProperties.getSaslMechanism());
         props.put("sasl.jaas.config", kafkaStreamProperties.getJaasConfig());

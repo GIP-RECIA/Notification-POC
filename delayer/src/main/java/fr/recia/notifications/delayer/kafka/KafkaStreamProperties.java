@@ -18,5 +18,6 @@ public class KafkaStreamProperties {
     private String securityProtocol;
     private String saslMechanism;
     private String jaasConfig;
+    private String stateDir = "";
 }
 

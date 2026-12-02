@@ -29,8 +29,11 @@ public class KafkaStreamsConfig {
         props.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.ByteArray().getClass());
         props.put(StreamsConfig.REPLICATION_FACTOR_CONFIG, kafkaStreamProperties.getReplicationFactor());
         props.put(StreamsConfig.SECURITY_PROTOCOL_CONFIG, kafkaStreamProperties.getSecurityProtocol());
-        // TODO : à revoir, qu'est ce qui se passe quand le router redémarre en condition de prod ?
-        props.put(StreamsConfig.STATE_DIR_CONFIG, "/tmp/kafka-streams/basic-router-" + UUID.randomUUID());
+        if(kafkaStreamProperties.getStateDir().isBlank()){
+            props.put(StreamsConfig.STATE_DIR_CONFIG, "/tmp/kafka-streams/" + kafkaStreamProperties.getApplicationId() + "-" + UUID.randomUUID());
+        } else {
+            props.put(StreamsConfig.STATE_DIR_CONFIG, kafkaStreamProperties.getStateDir());
+        }
         props.put("sasl.mechanism", kafkaStreamProperties.getSaslMechanism());
         props.put("sasl.jaas.config", kafkaStreamProperties.getJaasConfig());
         return new KafkaStreamsConfiguration(props);
